@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Santa Distributor — Google Space Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        pine: {
+                            50: '#f2f7f5',
+                            100: '#dfece6',
+                            600: '#2d6a4f',
+                            700: '#1b4332',
+                            800: '#143326',
+                            900: '#0d2219',
+                        },
+                        berry: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-pine-50/40 to-red-50/40 text-slate-800 antialiased selection:bg-berry-600 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main App Wrapper -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- Header -->
+        <header class="text-center mb-8 sm:mb-10">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-pine-100 shadow-sm text-xs font-semibold text-pine-700 mb-4">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
+                <span>Zero-Server • 100% Private • Google Space Ready</span>
+            </div>
+            <h1 class="font-serif text-3xl sm:text-5xl font-extrabold text-pine-900 tracking-tight">
+                Secret Santa <span class="text-berry-600">Distributor</span>
+            </h1>
+            <p class="mt-2.5 text-sm sm:text-base text-slate-600 max-w-xl mx-auto">
+                Generate one magic link for your Google Space channel—or private 1-on-1 links—so every teammate reveals their match without spoiling the surprise.
+            </p>
+        </header>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 1: ORGANIZER SETUP VIEW                                          -->
+        <!-- ===================================================================== -->
+        <main id="view-setup" class="space-y-6">
+
+            <!-- Step 1: Exchange Details -->
+            <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-9 h-9 rounded-2xl bg-pine-100 text-pine-700 flex items-center justify-center font-bold text-sm">1</div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Exchange Details</h2>
+                        <p class="text-xs text-slate-500">Shown to participants when they open their link</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-1">
+                        <label for="event-title" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Group / Event Name</label>
+                        <input type="text" id="event-title" value="Team Secret Santa 2026" placeholder="e.g. Engineering Holiday Exchange"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pine-600 focus:border-transparent transition">
+                    </div>
+                    <div>
+                        <label for="event-budget" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Gift Budget</label>
+                        <input type="text" id="event-budget" value="$25 / €25 max" placeholder="e.g. $30 max"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pine-600 focus:border-transparent transition">
+                    </div>
+                    <div>
+                        <label for="event-date" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Exchange Date</label>
+                        <input type="text" id="event-date" value="Friday, Dec 18" placeholder="e.g. Dec 20 at 4 PM"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pine-600 focus:border-transparent transition">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Participants -->
+            <section class="bg-white rounded-3xl shadow-sm border border-slate-200/80 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-2xl bg-pine-100 text-pine-700 flex items-center justify-center font-bold text-sm">2</div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-900">Team Participants</h2>
+                            <p class="text-xs text-slate-500">Add at least 3 teammates (paste a list or add one by one)</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="toggle-bulk-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition inline-flex items-center gap-1.5">
+                            <i data-lucide="list-plus" class="w-3.5 h-3.5"></i>
+                            <span>Bulk Paste Names</span>
+                        </button>
+                        <button type="button" id="clear-participants-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-berry-600 hover:bg-berry-50 transition">
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bulk Paste Drawer -->
+                <div id="bulk-paste-box" class="hidden mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <label for="bulk-names-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Paste names separated by new lines or commas:
+                    </label>
+                    <textarea id="bulk-names-input" rows="4" placeholder="Alice&#10;Bob&#10;Charlie&#10;Diana"
+                        class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-pine-600 mb-2.5"></textarea>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" id="cancel-bulk-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">Cancel</button>
+                        <button type="button" id="apply-bulk-btn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-pine-700 hover:bg-pine-800 text-white transition">Add Names</button>
+                    </div>
+                </div>
+
+                <!-- Single Add Input -->
+                <form id="add-participant-form" class="flex gap-2.5 mb-5">
+                    <input type="text" id="new-participant-input" placeholder="Enter teammate's name (e.g. Claire, François, Sam)..."
+                        class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pine-600 focus:border-transparent transition">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-800 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition inline-flex items-center gap-2 shrink-0">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <span>Add</span>
+                    </button>
+                </form>
+
+                <!-- Participant Pills Grid -->
+                <div id="participants-list" class="flex flex-wrap gap-2 min-h-[44px]">
+                    <!-- Dynamically populated -->
+                </div>
+                <p id="participant-count-label" class="mt-3 text-xs font-medium text-slate-500">0 participants added</p>
+            </section>
+
+            <!-- Error Message Box -->
+            <div id="setup-error-box" class="hidden rounded-2xl bg-berry-50 border border-berry-200 p-4 flex items-start gap-3 text-berry-800 text-sm">
+                <i data-lucide="alert-circle" class="w-5 h-5 text-berry-600 shrink-0 mt-0.5"></i>
+                <div id="setup-error-text" class="font-medium"></div>
+            </div>
+
+            <!-- Generate CTA -->
+            <div class="pt-2">
+                <button type="button" id="generate-btn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-berry-600 to-berry-700 hover:from-berry-700 hover:to-berry-800 text-white font-bold text-base sm:text-lg shadow-lg shadow-berry-600/20 active:scale-[0.99] transition flex items-center justify-center gap-3 cursor-pointer">
+                    <i data-lucide="gift" class="w-5 h-5"></i>
+                    <span>Generate Secret Santa Links</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 2: ORGANIZER DISTRIBUTION VIEW                                   -->
+        <!-- ===================================================================== -->
+        <section id="view-distribute" class="hidden space-y-6">
+
+            <!-- Top Action Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-sm font-bold text-slate-800">Draw Complete!</span>
+                    <span id="dist-summary-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-pine-100 text-pine-800 font-semibold"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" id="reshuffle-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition inline-flex items-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Reshuffle</span>
+                    </button>
+                    <button type="button" id="edit-setup-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-300 hover:bg-slate-50 text-slate-700 transition inline-flex items-center gap-1.5">
+                        <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                        <span>Edit Setup</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Primary Google Space Single Group Link Card -->
+            <div class="bg-gradient-to-br from-pine-50 via-white to-emerald-50/70 rounded-3xl border-2 border-pine-600/30 shadow-md p-6 sm:p-8 relative overflow-hidden">
+                <div class="relative z-10">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pine-700 text-white text-xs font-bold uppercase tracking-wider mb-3">
+                        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                        <span>Recommended for Google Space</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-pine-950 mb-2">
+                        Single Group Magic Link
+                    </h2>
+                    <p class="text-sm text-pine-800 leading-relaxed mb-5">
+                        Post this <strong>one link</strong> in your team's Google Space channel! Each teammate simply clicks it, selects their own name, and unseals their secret match privately on their own device.
+                    </p>
+
+                    <!-- Local / Preview Hosting Warning Banner (Shown automatically when not hosted on http/https) -->
+                    <div id="local-hosting-warning" class="hidden mb-5 p-4 rounded-2xl bg-amber-100 border border-amber-400 text-amber-950 text-xs sm:text-sm space-y-2.5">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+                            <div>
+                                <p class="font-bold">Heads up: You are running this file locally or inside an editor preview!</p>
+                                <p class="mt-1 text-amber-900/90 leading-relaxed">
+                                    A <code class="px-1.5 py-0.5 rounded bg-amber-200/80 font-mono text-xs">file://</code> or preview link only works on <strong>your</strong> computer. To share a clickable link in Google Space:
+                                </p>
+                                <ol class="list-decimal ml-4 mt-1.5 space-y-1 text-amber-900">
+                                    <li>Host this <code class="font-mono text-xs">secret-santa.html</code> file on a free static host (like <strong>GitHub Pages, Netlify Drop, or Vercel</strong>) and generate the link from that public URL, <strong>OR</strong></li>
+                                    <li>Download the <strong>Pre-Loaded HTML File</strong> below and drop it directly into your Google Space chat so teammates can open it!</li>
+                                </ol>
+                            </div>
+                        </div>
+                        <div class="pt-1">
+                            <button type="button" id="download-standalone-btn" class="px-4 py-2 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-xs font-bold inline-flex items-center gap-2 shadow-sm transition cursor-pointer">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>Download Pre-Loaded HTML File for Google Space</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ready-to-Paste Google Space Message Preview -->
+                    <div class="mb-5">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-pine-800 mb-2">
+                            Ready-to-Paste Google Space Announcement
+                        </label>
+                        <div id="gspace-message-preview" class="bg-white/95 rounded-2xl border border-pine-200 p-4 text-xs sm:text-sm text-slate-700 font-mono whitespace-pre-wrap break-all leading-relaxed select-all"></div>
+                    </div>
+
+                    <!-- Copy Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button type="button" id="copy-gspace-msg-btn" class="flex-1 py-3.5 px-5 rounded-2xl bg-pine-700 hover:bg-pine-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>Copy Google Space Message & Link</span>
+                        </button>
+                        <button type="button" id="copy-group-url-btn" class="py-3.5 px-5 rounded-2xl bg-white hover:bg-pine-50 text-pine-800 border border-pine-300 font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="link" class="w-4 h-4"></i>
+                            <span>Copy Link Only</span>
+                        </button>
+                    </div>
+
+                    <div class="mt-4 flex items-center justify-between text-xs text-pine-700">
+                        <span class="inline-flex items-center gap-1.5">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                            All assignments are encrypted/encoded inside the URL—no database used.
+                        </span>
+                        <button type="button" id="preview-group-experience-btn" class="underline font-semibold hover:text-pine-950">
+                            Test Participant View →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secondary: Individual Direct Links Accordion -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <button type="button" id="toggle-individual-links-btn" class="w-full p-6 text-left flex items-center justify-between hover:bg-slate-50/80 transition cursor-pointer">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Individual 1-on-1 Direct Links</h3>
+                            <p class="text-xs text-slate-500">Prefer sending separate links via DM? Copy unique links per person here.</p>
+                        </div>
+                    </div>
+                    <i id="individual-chevron" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200"></i>
+                </button>
+
+                <div id="individual-links-panel" class="hidden border-t border-slate-100 p-6 pt-4 space-y-2.5 bg-slate-50/40">
+                    <p class="text-xs text-slate-500 mb-3">
+                        Each link below opens directly to that person's sealed gift card. Recipient names remain hidden from you!
+                    </p>
+                    <div id="individual-links-list" class="space-y-2">
+                        <!-- Dynamically populated -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 3: PARTICIPANT REVEAL VIEW (FROM #group=... OR #gift=...)        -->
+        <!-- ===================================================================== -->
+        <section id="view-reveal" class="hidden max-w-lg mx-auto">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+                <!-- Festive Top Banner -->
+                <div class="bg-gradient-to-r from-pine-800 via-pine-700 to-berry-700 p-6 sm:p-8 text-white text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm mb-3">
+                        <i data-lucide="gift" class="w-6 h-6 text-amber-300"></i>
+                    </div>
+                    <h2 id="reveal-event-title" class="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
+                        Team Secret Santa
+                    </h2>
+                    <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-white/90">
+                        <span id="reveal-budget-pill" class="px-3 py-1 rounded-full bg-black/20 inline-flex items-center gap-1.5">
+                            <i data-lucide="tag" class="w-3.5 h-3.5 text-amber-300"></i>
+                            <span></span>
+                        </span>
+                        <span id="reveal-date-pill" class="px-3 py-1 rounded-full bg-black/20 inline-flex items-center gap-1.5">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-300"></i>
+                            <span></span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Step A: Group Name Selector (Only shown for #group= links) -->
+                <div id="reveal-step-select-name" class="hidden p-6 sm:p-8">
+                    <h3 class="text-lg font-bold text-slate-900 text-center">Who are you?</h3>
+                    <p class="text-xs sm:text-sm text-slate-500 text-center mt-1 mb-5">
+                        Tap your name below to open your private Secret Santa envelope. Please don't peek at anyone else's!
+                    </p>
+                    <div id="reveal-name-buttons" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Dynamically populated buttons -->
+                    </div>
+                </div>
+
+                <!-- Step B: Confirm Identity & Unseal Gift -->
+                <div id="reveal-step-unseal" class="hidden p-6 sm:p-8 text-center">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-4">
+                        <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                        <span>Make sure nobody is looking over your shoulder!</span>
+                    </div>
+
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                        Hi, <span id="unseal-giver-name" class="text-berry-600"></span>!
+                    </h3>
+                    <p class="text-sm text-slate-600 mt-2 mb-6">
+                        Your Secret Santa match has been sealed in this envelope. Tap below when you're ready to reveal who you're gifting to.
+                    </p>
+
+                    <button type="button" id="unseal-now-btn" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-berry-600 to-berry-700 hover:from-berry-700 hover:to-berry-800 text-white font-bold text-base shadow-lg shadow-berry-600/25 active:scale-[0.98] transition flex items-center justify-center gap-2.5 cursor-pointer">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-amber-200"></i>
+                        <span>Tap to Unseal My Match</span>
+                    </button>
+
+                    <button type="button" id="back-to-names-btn" class="hidden mt-4 text-xs font-semibold text-slate-500 hover:text-slate-800 underline">
+                        ← Not you? Pick a different name
+                    </button>
+                </div>
+
+                <!-- Step C: Revealed Match Card (Permanent once revealed) -->
+                <div id="reveal-step-result" class="hidden p-6 sm:p-8 text-center">
+                    <p class="text-xs font-bold uppercase tracking-widest text-pine-700 mb-2">
+                        Ho Ho Ho, <span id="result-giver-name"></span>! You are gifting to:
+                    </p>
+
+                    <div class="my-5 p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-pine-50 via-white to-red-50 border-2 border-pine-600/25 shadow-inner">
+                        <div class="text-3xl sm:text-4xl font-serif font-extrabold text-pine-950 tracking-tight break-words" id="result-receiver-name">
+                            <!-- Match Name -->
+                        </div>
+                        <p class="mt-3 text-xs text-slate-500">
+                            Keep it a secret until <span id="result-date-inline" class="font-semibold text-slate-700"></span>!
+                        </p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 font-medium flex items-center justify-center gap-2">
+                        <i data-lucide="lock" class="w-4 h-4 text-amber-700 shrink-0"></i>
+                        <span>Match locked in! Take a screenshot or jot down the name so you don't forget.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer CTA to organize own draw -->
+            <div class="text-center mt-6">
+                <a href="#" id="create-own-draw-link" class="text-xs font-semibold text-slate-500 hover:text-pine-700 transition">
+                    Organizing your own team exchange? Create a Secret Santa draw →
+                </a>
+            </div>
+        </section>
+
+        <!-- Invalid Link Fallback -->
+        <section id="view-invalid-link" class="hidden max-w-md mx-auto bg-white rounded-3xl shadow-md border border-slate-200 p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-berry-100 text-berry-600 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="link-2-off" class="w-6 h-6"></i>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">Invalid or Corrupted Link</h2>
+            <p class="text-sm text-slate-600 mt-2 mb-6">
+                This Secret Santa link appears incomplete or damaged. Please ask your organizer to re-send the link in Google Space.
+            </p>
+            <button type="button" id="reset-home-btn" class="px-5 py-2.5 rounded-xl bg-pine-700 hover:bg-pine-800 text-white text-sm font-semibold transition">
+                Go to Organizer Setup
+            </button>
+        </section>
+
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * STATE MANAGEMENT & INITIAL SAMPLE DATA
+         * ============================================================================
+         */
+        const state = {
+            participants: ['Alice', 'Bob', 'Charlie', 'Diana', 'Ethan'],
+            assignments: null, // Array of { giver, receiver }
+            activeRevealData: null,
+            selectedGiver: null,
+            isGroupMode: false,
+            activeHashKey: null
+        };
+
+        // Obfuscation salt so recipient names aren't plain-text visible inside URL hashes
+        const OBFUSCATION_SALT = 'SantaSpace2026!#';
+
+        /**
+         * ============================================================================
+         * UNICODE-SAFE BASE64 & XOR OBFUSCATION HELPERS
+         * ============================================================================
+         */
+        function encodePayload(obj) {
+            try {
+                const jsonStr = JSON.stringify(obj);
+                const utf8Bytes = new TextEncoder().encode(jsonStr);
+                const saltBytes = new TextEncoder().encode(OBFUSCATION_SALT);
+                const xored = new Uint8Array(utf8Bytes.length);
+                for (let i = 0; i < utf8Bytes.length; i++) {
+                    xored[i] = utf8Bytes[i] ^ saltBytes[i % saltBytes.length];
+                }
+                let binary = '';
+                for (let i = 0; i < xored.length; i++) {
+                    binary += String.fromCharCode(xored[i]);
+                }
+                return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            } catch (e) {
+                console.error('Encoding error:', e);
+                return '';
+            }
+        }
+
+        function decodePayload(encodedStr) {
+            try {
+                let b64 = encodedStr.replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const binary = atob(b64);
+                const xored = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    xored[i] = binary.charCodeAt(i);
+                }
+                const saltBytes = new TextEncoder().encode(OBFUSCATION_SALT);
+                const utf8Bytes = new Uint8Array(xored.length);
+                for (let i = 0; i < xored.length; i++) {
+                    utf8Bytes[i] = xored[i] ^ saltBytes[i % saltBytes.length];
+                }
+                const jsonStr = new TextDecoder().decode(utf8Bytes);
+                return JSON.parse(jsonStr);
+            } catch (e) {
+                console.error('Decoding error:', e);
+                return null;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * LOCAL STORAGE LOCK HELPERS (PREVENTS RE-SELECTING OR HIDING AFTER REVEAL)
+         * ============================================================================
+         */
+        function getStorageLockKey(rawIdentifier) {
+            let hash = 0;
+            for (let i = 0; i < rawIdentifier.length; i++) {
+                hash = ((hash << 5) - hash) + rawIdentifier.charCodeAt(i);
+                hash |= 0;
+            }
+            return `santa_reveal_lock_${Math.abs(hash)}`;
+        }
+
+        function saveRevealedLock(giver, receiver) {
+            if (!state.activeHashKey) return;
+            try {
+                localStorage.setItem(state.activeHashKey, JSON.stringify({ giver, receiver }));
+            } catch (e) {
+                // Ignore storage quota / private mode issues
+            }
+        }
+
+        function getRevealedLock() {
+            if (!state.activeHashKey) return null;
+            try {
+                const raw = localStorage.getItem(state.activeHashKey);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * UI UTILITIES (TOASTS, CLIPBOARD, HTML ESCAPING)
+         * ============================================================================
+         */
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-pine-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-pine-700 flex items-center gap-2.5 transition-all duration-300 opacity-0 translate-y-2';
+            toast.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons({ nodes: [toast] });
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            try {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast(successMsg || 'Copied to clipboard!');
+            } catch (err) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast(successMsg || 'Copied to clipboard!');
+                    });
+                }
+            }
+        }
+
+        function showSetupError(msg) {
+            const box = document.getElementById('setup-error-box');
+            const text = document.getElementById('setup-error-text');
+            if (!msg) {
+                box.classList.add('hidden');
+                return;
+            }
+            text.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        /**
+         * ============================================================================
+         * SECRET SANTA DERANGEMENT SOLVER
+         * ============================================================================
+         */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function solveSecretSanta(participants) {
+            const n = participants.length;
+            if (n < 3) return null;
+
+            const givers = [...participants];
+            const used = new Array(n).fill(false);
+            const result = new Array(n).fill(-1);
+
+            const candidateLists = givers.map((_, gIdx) => {
+                const validReceivers = [];
+                for (let rIdx = 0; rIdx < n; rIdx++) {
+                    if (gIdx !== rIdx) {
+                        validReceivers.push(rIdx);
+                    }
+                }
+                return shuffleArray(validReceivers);
+            });
+
+            function backtrack(step) {
+                if (step === n) return true;
+                for (const rIdx of candidateLists[step]) {
+                    if (!used[rIdx]) {
+                        used[rIdx] = true;
+                        result[step] = rIdx;
+                        if (backtrack(step + 1)) return true;
+                        used[rIdx] = false;
+                        result[step] = -1;
+                    }
+                }
+                return false;
+            }
+
+            if (!backtrack(0)) return null;
+
+            return givers.map((giver, idx) => ({
+                giver,
+                receiver: participants[result[idx]]
+            }));
+        }
+
+        /**
+         * ============================================================================
+         * RENDER ORGANIZER SETUP UI
+         * ============================================================================
+         */
+        function renderSetupUI() {
+            const listEl = document.getElementById('participants-list');
+            const countLabel = document.getElementById('participant-count-label');
+
+            if (state.participants.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 italic py-2">No teammates added yet. Type a name above or use Bulk Paste.</p>`;
+            } else {
+                listEl.innerHTML = state.participants.map((name, idx) => `
+                    <span class="inline-flex items-center gap-2 pl-3.5 pr-2 py-1.5 rounded-full bg-pine-50 border border-pine-200/80 text-pine-900 text-sm font-medium">
+                        <span>${escapeHtml(name)}</span>
+                        <button type="button" data-remove-idx="${idx}" aria-label="Remove ${escapeHtml(name)}"
+                            class="w-5 h-5 rounded-full hover:bg-berry-100 text-slate-400 hover:text-berry-600 flex items-center justify-center transition cursor-pointer">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </span>
+                `).join('');
+            }
+
+            countLabel.textContent = `${state.participants.length} participant${state.participants.length === 1 ? '' : 's'} added`;
+            lucide.createIcons();
+        }
+
+        function addParticipantName(rawName) {
+            const cleaned = rawName.trim().replace(/\s+/g, ' ');
+            if (!cleaned) return false;
+            const exists = state.participants.some(p => p.toLowerCase() === cleaned.toLowerCase());
+            if (exists) {
+                showSetupError(`"${cleaned}" is already in the list.`);
+                return false;
+            }
+            showSetupError(null);
+            state.participants.push(cleaned);
+            return true;
+        }
+
+        /**
+         * ============================================================================
+         * GENERATE & RENDER DISTRIBUTION VIEW
+         * ============================================================================
+         */
+        function getBaseAppUrl() {
+            const url = new URL(window.location.href);
+            url.hash = '';
+            url.searchParams.delete('group');
+            url.searchParams.delete('gift');
+            return url.toString();
+        }
+
+        function isShareableWebUrl() {
+            const protocol = window.location.protocol;
+            const href = window.location.href;
+            return (protocol === 'http:' || protocol === 'https:') && !href.startsWith('about:');
+        }
+
+        function buildAndRenderDistribution() {
+            const title = document.getElementById('event-title').value.trim() || 'Team Secret Santa';
+            const budget = document.getElementById('event-budget').value.trim() || 'No strict limit';
+            const date = document.getElementById('event-date').value.trim() || 'Soon';
+
+            const pairs = solveSecretSanta(state.participants);
+            if (!pairs) {
+                showSetupError('Unable to generate a valid Secret Santa match. Please ensure at least 3 unique names are added.');
+                return;
+            }
+
+            showSetupError(null);
+            state.assignments = pairs;
+            const baseUrl = getBaseAppUrl();
+
+            // 1. Build Single Group Link (#group=...)
+            const groupPayload = encodePayload({
+                v: 1,
+                m: { t: title, b: budget, d: date },
+                p: pairs.map(pair => ({ g: pair.giver, r: pair.receiver }))
+            });
+            const groupUrl = `${baseUrl}#group=${groupPayload}`;
+
+            // 2. Build Google Space Announcement Message
+            const gspaceMessage =
+`🎄 *${title}* 🎁
+Hey team! Our Secret Santa draw is ready!
+
+💰 *Budget:* ${budget}
+📅 *Exchange Date:* ${date}
+
+👉 *Click here to reveal your match:*
+${groupUrl}
+
+_(Tap your own name, unseal your envelope, and keep it a secret! 🤫)_`;
+
+            document.getElementById('gspace-message-preview').textContent = gspaceMessage;
+            document.getElementById('dist-summary-badge').textContent = `${pairs.length} Teammates`;
+
+            // Store URLs on buttons for instant clipboard copy
+            document.getElementById('copy-gspace-msg-btn').dataset.copyText = gspaceMessage;
+            document.getElementById('copy-group-url-btn').dataset.copyText = groupUrl;
+            document.getElementById('preview-group-experience-btn').dataset.groupHash = `#group=${groupPayload}`;
+            document.getElementById('download-standalone-btn').dataset.groupPayload = groupPayload;
+
+            // Show hosting notice if running from file:// or sandboxed preview iframe
+            const localWarning = document.getElementById('local-hosting-warning');
+            if (!isShareableWebUrl()) {
+                localWarning.classList.remove('hidden');
+            } else {
+                localWarning.classList.add('hidden');
+            }
+
+            // 3. Build Individual Direct Links (#gift=...)
+            const indivListEl = document.getElementById('individual-links-list');
+            indivListEl.innerHTML = pairs.map((pair, idx) => {
+                const giftPayload = encodePayload({
+                    v: 1,
+                    m: { t: title, b: budget, d: date },
+                    g: pair.giver,
+                    r: pair.receiver
+                });
+                const giftUrl = `${baseUrl}#gift=${giftPayload}`;
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-slate-200/90">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-7 h-7 rounded-xl bg-pine-100 text-pine-800 font-bold text-xs flex items-center justify-center shrink-0">
+                                ${escapeHtml(pair.giver.charAt(0).toUpperCase())}
+                            </span>
+                            <span class="font-semibold text-sm text-slate-800 truncate">${escapeHtml(pair.giver)}</span>
+                        </div>
+                        <button type="button" data-copy-gift-url="${escapeHtml(giftUrl)}" data-giver-name="${escapeHtml(pair.giver)}"
+                            class="copy-indiv-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-pine-700 hover:text-white text-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5 shrink-0 cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Copy Link</span>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Switch to Distribution View
+            document.getElementById('view-setup').classList.add('hidden');
+            document.getElementById('view-distribute').classList.remove('hidden');
+            lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * ============================================================================
+         * PARTICIPANT REVEAL FLOW & HASH / QUERY ROUTING
+         * ============================================================================
+         */
+        function handleHashRouting() {
+            const hash = window.location.hash || '';
+            const searchParams = new URLSearchParams(window.location.search);
+            const injectedPayload = window.__PRELOADED_SANTA_PAYLOAD__ || null;
+
+            let mode = null; // 'group' | 'gift'
+            let encodedPart = '';
+            let storageIdentifier = '';
+
+            if (hash.startsWith('#group=')) {
+                mode = 'group';
+                encodedPart = hash.slice(7);
+                storageIdentifier = hash;
+            } else if (hash.startsWith('#gift=')) {
+                mode = 'gift';
+                encodedPart = hash.slice(6);
+                storageIdentifier = hash;
+            } else if (searchParams.has('group')) {
+                mode = 'group';
+                encodedPart = searchParams.get('group');
+                storageIdentifier = `#group=${encodedPart}`;
+            } else if (searchParams.has('gift')) {
+                mode = 'gift';
+                encodedPart = searchParams.get('gift');
+                storageIdentifier = `#gift=${encodedPart}`;
+            } else if (injectedPayload) {
+                mode = 'group';
+                encodedPart = injectedPayload;
+                storageIdentifier = `#group=${encodedPart}`;
+            }
+
+            if (!mode || !encodedPart) {
+                // Show Organizer Setup View
+                document.getElementById('view-reveal').classList.add('hidden');
+                document.getElementById('view-invalid-link').classList.add('hidden');
+                document.getElementById('view-distribute').classList.add('hidden');
+                document.getElementById('view-setup').classList.remove('hidden');
+                return;
+            }
+
+            // Hide Organizer Views
+            document.getElementById('view-setup').classList.add('hidden');
+            document.getElementById('view-distribute').classList.add('hidden');
+            document.getElementById('view-invalid-link').classList.add('hidden');
+
+            const isGroup = mode === 'group';
+            const decoded = decodePayload(encodedPart);
+
+            if (!decoded || !decoded.m || (isGroup && !Array.isArray(decoded.p)) || (!isGroup && (!decoded.g || !decoded.r))) {
+                document.getElementById('view-reveal').classList.add('hidden');
+                document.getElementById('view-invalid-link').classList.remove('hidden');
+                return;
+            }
+
+            state.activeRevealData = decoded;
+            state.isGroupMode = isGroup;
+            state.activeHashKey = getStorageLockKey(storageIdentifier);
+
+            // Populate Event Banner Info
+            document.getElementById('reveal-event-title').textContent = decoded.m.t || 'Secret Santa Exchange';
+            document.querySelector('#reveal-budget-pill span').textContent = decoded.m.b || 'No budget set';
+            document.querySelector('#reveal-date-pill span').textContent = decoded.m.d || 'TBA';
+            document.getElementById('result-date-inline').textContent = decoded.m.d || 'the exchange';
+
+            document.getElementById('view-reveal').classList.remove('hidden');
+
+            // Check if this browser has already revealed a match for this link
+            const existingLock = getRevealedLock();
+            if (existingLock && existingLock.giver && existingLock.receiver) {
+                showRevealedMatch(existingLock.giver, existingLock.receiver, false);
+                lucide.createIcons();
+                return;
+            }
+
+            if (isGroup) {
+                showGroupNameSelection();
+            } else {
+                showUnsealStep(decoded.g, false);
+            }
+
+            lucide.createIcons();
+        }
+
+        function showGroupNameSelection() {
+            document.getElementById('reveal-step-select-name').classList.remove('hidden');
+            document.getElementById('reveal-step-unseal').classList.add('hidden');
+            document.getElementById('reveal-step-result').classList.add('hidden');
+
+            const container = document.getElementById('reveal-name-buttons');
+            const participants = state.activeRevealData.p || [];
+
+            container.innerHTML = participants.map((item, idx) => `
+                <button type="button" data-participant-idx="${idx}"
+                    class="select-giver-btn w-full p-3.5 rounded-2xl border border-slate-200 hover:border-pine-600 hover:bg-pine-50/70 text-left font-bold text-slate-800 transition flex items-center justify-between group cursor-pointer">
+                    <span class="truncate">${escapeHtml(item.g)}</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-pine-700 group-hover:translate-x-0.5 transition-transform shrink-0"></i>
+                </button>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function showUnsealStep(giverName, allowBackToNames) {
+            state.selectedGiver = giverName;
+            document.getElementById('reveal-step-select-name').classList.add('hidden');
+            document.getElementById('reveal-step-result').classList.add('hidden');
+            document.getElementById('reveal-step-unseal').classList.remove('hidden');
+
+            document.getElementById('unseal-giver-name').textContent = giverName;
+            const backBtn = document.getElementById('back-to-names-btn');
+            if (allowBackToNames) {
+                backBtn.classList.remove('hidden');
+            } else {
+                backBtn.classList.add('hidden');
+            }
+        }
+
+        function showRevealedMatch(giverName, receiverName, celebrate = true) {
+            document.getElementById('reveal-step-select-name').classList.add('hidden');
+            document.getElementById('reveal-step-unseal').classList.add('hidden');
+            document.getElementById('reveal-step-result').classList.remove('hidden');
+
+            document.getElementById('result-giver-name').textContent = giverName;
+            document.getElementById('result-receiver-name').textContent = receiverName;
+
+            if (celebrate && typeof confetti === 'function') {
+                confetti({
+                    particleCount: 75,
+                    spread: 65,
+                    origin: { y: 0.6 },
+                    colors: ['#dc2626', '#1b4332', '#f59e0b', '#10b981']
+                });
+            }
+        }
+
+        function revealSelectedMatch() {
+            const data = state.activeRevealData;
+            if (!data) return;
+
+            let receiverName = '';
+            if (state.isGroupMode) {
+                const matchObj = data.p.find(item => item.g === state.selectedGiver);
+                receiverName = matchObj ? matchObj.r : '';
+            } else {
+                receiverName = data.r;
+            }
+
+            if (!receiverName) return;
+
+            // Lock in this reveal permanently in localStorage so user cannot switch or re-hide
+            saveRevealedLock(state.selectedGiver, receiverName);
+            showRevealedMatch(state.selectedGiver, receiverName, true);
+        }
+
+        /**
+         * ============================================================================
+         * EVENT LISTENERS & BOOTSTRAP
+         * ============================================================================
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            // Add single participant
+            document.getElementById('add-participant-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('new-participant-input');
+                if (addParticipantName(input.value)) {
+                    input.value = '';
+                    renderSetupUI();
+                }
+            });
+
+            // Remove participant pill
+            document.getElementById('participants-list').addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-remove-idx]');
+                if (!btn) return;
+                const idx = parseInt(btn.dataset.removeIdx, 10);
+                state.participants.splice(idx, 1);
+                renderSetupUI();
+            });
+
+            // Clear all participants
+            document.getElementById('clear-participants-btn').addEventListener('click', () => {
+                state.participants = [];
+                showSetupError(null);
+                renderSetupUI();
+            });
+
+            // Bulk paste controls
+            document.getElementById('toggle-bulk-btn').addEventListener('click', () => {
+                document.getElementById('bulk-paste-box').classList.toggle('hidden');
+            });
+            document.getElementById('cancel-bulk-btn').addEventListener('click', () => {
+                document.getElementById('bulk-paste-box').classList.add('hidden');
+            });
+            document.getElementById('apply-bulk-btn').addEventListener('click', () => {
+                const textarea = document.getElementById('bulk-names-input');
+                const rawTokens = textarea.value.split(/[\n,]+/);
+                let addedCount = 0;
+                rawTokens.forEach(token => {
+                    if (addParticipantName(token)) addedCount++;
+                });
+                textarea.value = '';
+                document.getElementById('bulk-paste-box').classList.add('hidden');
+                renderSetupUI();
+                if (addedCount > 0) {
+                    showToast(`Added ${addedCount} participant${addedCount === 1 ? '' : 's'}!`);
+                }
+            });
+
+            // Generate Draw button
+            document.getElementById('generate-btn').addEventListener('click', () => {
+                if (state.participants.length < 3) {
+                    showSetupError('Please add at least 3 participants to run a Secret Santa exchange.');
+                    return;
+                }
+                buildAndRenderDistribution();
+            });
+
+            // Reshuffle & Edit Setup buttons
+            document.getElementById('reshuffle-btn').addEventListener('click', () => {
+                buildAndRenderDistribution();
+                showToast('New Secret Santa draw generated!');
+            });
+
+            document.getElementById('edit-setup-btn').addEventListener('click', () => {
+                document.getElementById('view-distribute').classList.add('hidden');
+                document.getElementById('view-setup').classList.remove('hidden');
+            });
+
+            // Copy Google Space Message & Link
+            document.getElementById('copy-gspace-msg-btn').addEventListener('click', (e) => {
+                const text = e.currentTarget.dataset.copyText;
+                if (text) copyTextToClipboard(text, 'Google Space message & link copied!');
+            });
+
+            // Copy Group Link Only
+            document.getElementById('copy-group-url-btn').addEventListener('click', (e) => {
+                const text = e.currentTarget.dataset.copyText;
+                if (text) copyTextToClipboard(text, 'Group link copied to clipboard!');
+            });
+
+            // Preview Participant View button
+            document.getElementById('preview-group-experience-btn').addEventListener('click', (e) => {
+                const groupHash = e.currentTarget.dataset.groupHash;
+                if (groupHash) {
+                    window.location.hash = groupHash;
+                }
+            });
+
+            // Download self-contained HTML file with draw baked in (for file:// or direct Google Space upload)
+            document.getElementById('download-standalone-btn').addEventListener('click', (e) => {
+                const payload = e.currentTarget.dataset.groupPayload;
+                if (!payload) return;
+
+                const docClone = document.documentElement.cloneNode(true);
+                const injectScript = document.createElement('script');
+                injectScript.textContent = `window.__PRELOADED_SANTA_PAYLOAD__ = ${JSON.stringify(payload)};`;
+                docClone.querySelector('head').insertBefore(injectScript, docClone.querySelector('head').firstChild);
+
+                const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'secret-santa-exchange.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('Downloaded secret-santa-exchange.html! Share this file in Google Space.');
+            });
+
+            // Toggle individual direct links accordion
+            document.getElementById('toggle-individual-links-btn').addEventListener('click', () => {
+                const panel = document.getElementById('individual-links-panel');
+                const chevron = document.getElementById('individual-chevron');
+                panel.classList.toggle('hidden');
+                chevron.classList.toggle('rotate-180');
+            });
+
+            // Copy individual gift link
+            document.getElementById('individual-links-list').addEventListener('click', (e) => {
+                const btn = e.target.closest('.copy-indiv-btn');
+                if (!btn) return;
+                const url = btn.dataset.copyGiftUrl;
+                const giver = btn.dataset.giverName;
+                copyTextToClipboard(url, `Copied private link for ${giver}!`);
+            });
+
+            // Participant Reveal Interactions
+            document.getElementById('reveal-name-buttons').addEventListener('click', (e) => {
+                const btn = e.target.closest('.select-giver-btn');
+                if (!btn) return;
+                const idx = parseInt(btn.dataset.participantIdx, 10);
+                const selected = state.activeRevealData.p[idx];
+                if (selected) {
+                    showUnsealStep(selected.g, true);
+                }
+            });
+
+            document.getElementById('unseal-now-btn').addEventListener('click', revealSelectedMatch);
+
+            document.getElementById('back-to-names-btn').addEventListener('click', () => {
+                showGroupNameSelection();
+            });
+
+            document.getElementById('create-own-draw-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.__PRELOADED_SANTA_PAYLOAD__ = null;
+                history.replaceState(null, '', getBaseAppUrl());
+                handleHashRouting();
+            });
+
+            document.getElementById('reset-home-btn').addEventListener('click', () => {
+                window.__PRELOADED_SANTA_PAYLOAD__ = null;
+                history.replaceState(null, '', getBaseAppUrl());
+                handleHashRouting();
+            });
+
+            // Initialize UI and listen for hash navigation
+            renderSetupUI();
+            handleHashRouting();
+            window.addEventListener('hashchange', handleHashRouting);
+        });
+    </script>
+</body>
+</html>
